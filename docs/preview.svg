@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="300" viewBox="0 0 940 300" role="img" aria-labelledby="title desc">
+<title id="title">LLM Bench · 首次交付与后续输出</title><desc id="desc">离线模拟：相同正文，分批到达可以测速，一次到齐则无法计算。</desc>
+<rect width="940" height="300" rx="16" fill="#153b37"/><g font-family="system-ui, sans-serif" fill="#f7f8ea">
+<text x="40" y="46" font-size="15" font-weight="bold" letter-spacing="2" fill="#b9f6d2">LLM BENCH　 /　 STREAM OBSERVATORY</text>
+<text x="40" y="98" font-size="38" font-weight="bold">模型输出，到底快在哪一段？</text>
+<text x="42" y="132" font-size="16" fill="#c2dbd0">离线合成样本　 ·　非真实模型成绩</text>
+<g transform="translate(40 162)"><rect width="416" height="106" rx="10" fill="#244d44"/>
+<text x="17" y="27" font-size="13" fill="#bef2ce">01　分批到达</text>
+<text x="17" y="63" font-size="25" font-weight="bold">68.09 字符/s</text>
+<text x="17" y="89" font-size="13" fill="#d7e7d9">TTFT　0.240 s</text>
+<path d="M252 79h39v-8h16V60h23V43h34V24h37" fill="none" stroke="#b2f790" stroke-width="3"/>
+</g><g transform="translate(476 162)"><rect width="424" height="106" rx="10" fill="#244d44"/>
+<text x="17" y="27" font-size="13" fill="#ffd28c">02　整段同时到达</text>
+<text x="17" y="63" font-size="25" font-weight="bold">后续速率不可测</text>
+<text x="17" y="89" font-size="13" fill="#d7e7d9">TTFT　0.730 s</text>
+<path d="M253 79h126V24h27" fill="none" stroke="#ffd28c" stroke-width="3"/>
+</g></g></svg>

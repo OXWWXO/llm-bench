@@ -1,0 +1,92 @@
+[
+  {
+    "schema": 1,
+    "settings": {
+      "source": "synthetic",
+      "api": "responses",
+      "model": "fixture-v1",
+      "host": "offline",
+      "scenario": "分批到达",
+      "effort": null,
+      "tier": null,
+      "logprobs": false,
+      "limit": 128,
+      "utc": "离线固定样本"
+    },
+    "status": "ok",
+    "verification": "not_requested",
+    "estimated_usd": null,
+    "returned_model": "fixture-v1",
+    "returned_tier": null,
+    "usage": {
+      "cached_input": null,
+      "input": 18,
+      "output": 45,
+      "reasoning": 12
+    },
+    "duration_s": 0.81,
+    "ttft_s": 0.24,
+    "visible_chars": 39,
+    "first_chars": 7,
+    "text_batches": 4,
+    "post_chars_s": 68.08510638297872,
+    "post_tokens_s": null,
+    "timeline": [
+      [
+        0.24,
+        7
+      ],
+      [
+        0.36,
+        15
+      ],
+      [
+        0.53,
+        7
+      ],
+      [
+        0.71,
+        10
+      ]
+    ]
+  },
+  {
+    "schema": 1,
+    "settings": {
+      "source": "synthetic",
+      "api": "responses",
+      "model": "fixture-v1",
+      "host": "offline",
+      "scenario": "整段同时到达",
+      "effort": null,
+      "tier": null,
+      "logprobs": false,
+      "limit": 128,
+      "utc": "离线固定样本"
+    },
+    "status": "ok",
+    "verification": "not_requested",
+    "estimated_usd": null,
+    "returned_model": "fixture-v1",
+    "returned_tier": null,
+    "usage": {
+      "cached_input": null,
+      "input": 18,
+      "output": 45,
+      "reasoning": 12
+    },
+    "duration_s": 0.81,
+    "ttft_s": 0.73,
+    "visible_chars": 39,
+    "first_chars": 39,
+    "text_batches": 1,
+    "post_chars_s": null,
+    "post_tokens_s": null,
+    "timeline": [
+      [
+        0.73,
+        39
+      ]
+    ]
+  }
+]
