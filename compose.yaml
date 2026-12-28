@@ -1,0 +1,43 @@
+x-service: &app
+  build: .
+  image: llm-bench:local
+  restart: unless-stopped
+  logging:
+    options: {max-size: "5m", max-file: "3"}
+  depends_on:
+    db: {condition: service_healthy}
+    cache: {condition: service_healthy}
+  environment:
+    DATABASE_URL: postgres://bench:bench@db/bench
+    REDIS_URL: redis://cache
+    TARGETS: ${TARGETS:-}
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: {POSTGRES_USER: bench, POSTGRES_PASSWORD: bench}
+    volumes: [history:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bench"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    <<: *app
+    ports: ["127.0.0.1:${BENCH_PORT:-8765}:8080"]
+  worker:
+    <<: *app
+    command: ["python","-u","worker.py"]
+    env_file:
+      - path: .env
+        required: false
+volumes:
+  history:

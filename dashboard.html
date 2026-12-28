@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM Bench · 模型性能对比</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f7fa;
+      color: #152438;
+      font:
+        14px/1.6 system-ui,
+        "Microsoft Yahei",
+        sans-serif;
+    }
+    nav {
+      background: #122139;
+      color: white;
+    }
+    nav div,
+    main {
+      max-width: 1260px;
+      margin: auto;
+      padding: 0 28px;
+    }
+    nav div {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    nav small {
+      margin-left: auto;
+      color: #77dfca;
+      font: 12px monospace;
+    }
+    main {
+      padding-block: 32px;
+    }
+    h1 {
+      font-size: 27px;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 16px;
+    }
+    p,
+    small,
+    label {
+      color: #647389;
+    }
+    p {
+      margin: 4px 0 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    article,
+    form {
+      background: white;
+      border: 1px solid #dde4ec;
+      border-radius: 15px;
+      padding: 23px;
+      min-width: 0;
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 10px 0;
+    }
+    input,
+    textarea,
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #d3dde8;
+      border-radius: 7px;
+      padding: 8px;
+      background: white;
+    }
+    input,
+    textarea {
+      width: 100%;
+      margin-top: 5px;
+      color: #122139;
+      accent-color: #007c70;
+    }
+    input[type="checkbox"] {
+      width: auto;
+      margin: 0 9px 0 0;
+    }
+    #models label {
+      padding: 8px 12px;
+      background: #f4f7fa;
+      color: #152438;
+      border-radius: 7px;
+      overflow-wrap: anywhere;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 15px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e0f5f1;
+      color: #00685f;
+    }
+    form button {
+      background: #00786b;
+      color: white;
+      border: none;
+      width: 100%;
+      font-weight: bold;
+      padding: 12px;
+      margin: 10px 0;
+    }
+    #msg {
+      color: #ac362a;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    #plot {
+      margin: 22px 0 28px;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: minmax(80px, 26%) 1fr 95px;
+      gap: 12px;
+      align-items: center;
+      margin: 18px 0;
+      font: 13px monospace;
+    }
+    .bar b {
+      overflow-wrap: anywhere;
+    }
+    .bar span {
+      text-align: right;
+    }
+    .track {
+      background: #eff3f8;
+      border-radius: 5px;
+    }
+    .track div {
+      height: 19px;
+      border-radius: 5px;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+    }
+    td,
+    th {
+      padding: 12px 9px;
+      border-bottom: 1px solid #edf1f5;
+    }
+    th {
+      color: #647389;
+      background: #f6f8fb;
+      font-weight: 500;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    #history button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-bottom: 1px solid #edf1f5;
+      padding: 13px;
+      overflow-wrap: anywhere;
+    }
+    #history button.active {
+      background: #edf9f6;
+      color: #006d62;
+    }
+    #history {
+      max-height: 330px;
+      overflow: auto;
+    }
+    #history span {
+      float: right;
+    }
+    a {
+      color: #00786b;
+    }
+    progress {
+      width: 100%;
+      accent-color: #00786b;
+    }
+    details {
+      margin-top: 15px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    @media (max-width: 820px) {
+      .grid {
+        display: block;
+      }
+      main {
+        padding: 18px;
+      }
+      article,
+      form {
+        padding: 15px;
+      }
+    }
+  </style>
+  <nav>
+    <div>
+      <svg width="32" height="32" viewBox="0 0 32 32">
+        <path
+          d="M1 17H8L12 5L18 27L23 12L26 17H31"
+          stroke="#6ee7cc"
+          stroke-width="3"
+          fill="none"
+        />
+      </svg>
+      LLM Bench <small id="health">连接中</small>
+    </div>
+  </nav>
+  <main>
+    <h1>模型性能对比</h1>
+    <p>
+      使用同一条提示词，逐个模型并发采样。demo/ 为本地模拟流，不调用外部 API。
+    </p>
+    <div class="grid">
+      <form id="task">
+        <h2>新建评测</h2>
+        <div id="models"></div>
+        <label
+          >提示词<textarea name="prompt" rows="3" maxlength="8000" required>
+用三段中文解释数据包经过路由器时 TTL 如何变化，再举一个例子。</textarea>
+        </label>
+        <div class="fields" id="fields"></div>
+        <small id="estimate"></small><button>开始评测 →</button>
+        <div id="msg" role="alert"></div>
+      </form>
+      <div style="min-width: 0">
+        <article>
+          <div class="head">
+            <h2>评测结果</h2>
+            <select id="metric">
+              <option value="ttft">首字 P50 · ms</option>
+              <option value="ttft95">首字 P95 · ms</option>
+              <option value="p95">总耗时 P95 · ms</option>
+              <option value="rps">吞吐量 · 请求/s</option>
+              <option value="tokens_s">输出 · token/s</option>
+            </select>
+          </div>
+          <div id="info"></div>
+          <div id="plot"></div>
+          <div id="results"></div>
+        </article>
+        <article>
+          <h2>历史任务</h2>
+          <div id="history"></div>
+        </article>
+      </div>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const task = $("task"),
+      metric = $("metric");
+    let selected = "",
+      last = "",
+      data;
+    const states = {
+      queued: "排队中",
+      running: "测试中",
+      finished: "已完成",
+      interrupted: "已中断",
+      failed: "任务失败",
+    };
+    const fmt = (n) => (n == null ? "—" : n.toFixed(2));
+    const time = (t) => new Date(t * 1000).toLocaleString();
+    const fields = [
+      ["samples", "每模型样本", 10, 100],
+      ["concurrency", "并发数", 4, 32],
+      ["rps", "限速 / 秒", 10, 100],
+      ["limit", "输出上限 / token", 512, 8192],
+      ["delay", "延后 / 秒", 0, 86400],
+    ];
+    $("fields").innerHTML = fields
+      .map(
+        ([k, t, v, m]) =>
+          "<label>" +
+          t +
+          '<input type="number" required name="' +
+          k +
+          '" min="' +
+          (k === "delay" ? 0 : 1) +
+          '" max="' +
+          m +
+          '" value="' +
+          v +
+          '"></label>',
+      )
+      .join("");
+    function estimate() {
+      const d = new FormData(task),
+        names = d.getAll("models");
+      $("estimate").textContent =
+        names.length * d.get("samples") +
+        " 个样本 · " +
+        (names.some((n) => !n.startsWith("demo/"))
+          ? "含真实请求，重试可能额外计费"
+          : "仅本地模拟");
+    }
+    task.oninput = estimate;
+    async function api(url, opts) {
+      const res = await fetch("/api/runs" + url, opts);
+      if (!res.ok) throw Error("请求失败 " + res.status);
+      return res.json();
+    }
+    task.onsubmit = async (e) => {
+      e.preventDefault();
+      const d = new FormData(task),
+        models = d.getAll("models");
+      if (!models.length || models.length > 6) {
+        $("msg").textContent = "请选择 1 至 6 个模型";
+        return;
+      }
+      if (
+        models.some((n) => !n.startsWith("demo/")) &&
+        !confirm("将发送真实 API 请求，可能产生费用。继续？")
+      )
+        return;
+      task.querySelector("button").disabled = true;
+      try {
+        const payload = { models, prompt: d.get("prompt") };
+        fields.forEach(([k]) => (payload[k] = Number(d.get(k))));
+        selected = (
+          await api("", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          })
+        ).id;
+        $("msg").textContent = "";
+        await refresh();
+      } catch (err) {
+        $("msg").textContent = err.message;
+      } finally {
+        task.querySelector("button").disabled = false;
+      }
+    };
+    function plot() {
+      if (!data) return;
+      const rows = Object.entries(data),
+        k = metric.value,
+        max = Math.max(0.001, ...rows.map(([, v]) => v[k] || 0));
+      $("plot").innerHTML = rows
+        .map(
+          ([n, r], i) =>
+            '<div class="bar"><b>' +
+            n +
+            '</b><div class="track"><div style="width:' +
+            (100 * r[k]) / max +
+            "%;background:" +
+            ["#008778", "#4676d4", "#8761cc", "#c88928", "#c05f70", "#407087"][
+              i
+            ] +
+            '"></div></div><span>' +
+            fmt(r[k]) +
+            "</span></div>",
+        )
+        .join("");
+    }
+    metric.onchange = plot;
+    function render(job, report) {
+      const c = job.config,
+        total = c.samples * c.models.length;
+      $("info").innerHTML =
+        "<small>" +
+        states[job.state] +
+        " · " +
+        job.done +
+        "/" +
+        total +
+        " 个样本 · 并发 " +
+        c.concurrency +
+        " · " +
+        c.rps +
+        " 请求/s · 上限 " +
+        c.limit +
+        " token" +
+        (job.state === "queued" ? " · 计划 " + time(job.due) : "") +
+        "</small>";
+      data = report.result;
+      $("results").innerHTML = $("plot").innerHTML = "";
+      if (!data) {
+        if (["queued", "running"].includes(job.state))
+          $("plot").innerHTML =
+            '<progress value="' +
+            job.done +
+            '" max="' +
+            total +
+            '"></progress>';
+        return;
+      }
+      plot();
+      const rows = Object.entries(data);
+      $("results").innerHTML =
+        '<div class="scroll"><table><tr><th>模型</th><th>成功</th><th>首字 P50</th><th>首字 P95</th><th>总 P95</th><th>请求/s</th><th>token/s</th></tr>' +
+        rows
+          .map(
+            ([n, r]) =>
+              "<tr><td>" +
+              n +
+              "</td><td>" +
+              r.success +
+              "/" +
+              c.samples +
+              "</td>" +
+              [r.ttft, r.ttft95, r.p95, r.rps, r.tokens_s]
+                .map((v) => "<td>" + fmt(v) + "</td>")
+                .join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</table></div><p><small>延迟单位为 ms，仅统计成功样本。吞吐量包含限流、失败和重试等待。缺少用量时不估算 token。" +
+        (c.samples < 20 ? " 样本少于 20，P95 等于最大值。" : "") +
+        '</small></p><a href="/api/runs/' +
+        job.id +
+        '" download="report.json">下载报告 ↓</a>' +
+        rows
+          .map(
+            ([n, r]) =>
+              "<details><summary>" +
+              n +
+              ' · 样本明细</summary><div class="scroll"><table><tr><th>尝试记录</th><th>首字 ms</th><th>总耗时 ms</th><th>输出 token</th></tr>' +
+              r.samples
+                .map(
+                  (s) =>
+                    "<tr><td>" +
+                    s.attempts.join(" → ") +
+                    "</td><td>" +
+                    fmt(s.first_ms) +
+                    "</td><td>" +
+                    fmt(s.total_ms) +
+                    "</td><td>" +
+                    (s.tokens ?? "—") +
+                    "</td></tr>",
+                )
+                .join("") +
+              "</table></div></details>",
+          )
+          .join("");
+    }
+    let seq = 0;
+    async function refresh() {
+      const tick = ++seq;
+      try {
+        const { models, runs } = await api("");
+        if (tick !== seq) return;
+        $("health").textContent = "● API 在线";
+        if (!$("models").children.length) {
+          $("models").innerHTML = models
+            .map(
+              (n) =>
+                '<label><input type="checkbox" name="models" value="' +
+                n +
+                '" ' +
+                (n.startsWith("demo/") ? "checked" : "") +
+                ">" +
+                n +
+                "</label>",
+            )
+            .join("");
+          estimate();
+        }
+        if (!runs.length) {
+          $("info").textContent =
+            "点击「开始评测」，几秒后即可查看三组模拟流的性能对比。";
+          $("history").textContent = "暂无任务";
+          return;
+        }
+        const job = runs.find((r) => r.id === selected) || runs[0];
+        selected = job.id;
+        const signature = JSON.stringify([selected, runs]);
+        if (signature === last) return;
+        $("history").innerHTML = runs
+          .map(
+            (r) =>
+              '<button class="' +
+              (r.id === selected ? "active" : "") +
+              '" data-id="' +
+              r.id +
+              '"><span>' +
+              states[r.state] +
+              "</span>" +
+              r.config.models.join(" / ") +
+              "<br><small>" +
+              new Date(r.created).toLocaleString() +
+              " · " +
+              r.config.samples +
+              " 次/模型 · " +
+              r.id.slice(0, 8) +
+              "</small></button>",
+          )
+          .join("");
+        const report = await api("/" + selected);
+        if (tick === seq) {
+          render(job, report);
+          last = signature;
+        }
+      } catch (e) {
+        $("health").textContent = "连接异常";
+      }
+    }
+    $("history").onclick = (e) => {
+      selected = e.target.closest("button").dataset.id;
+      refresh();
+    };
+    refresh();
+    setInterval(refresh, 2000);
+  </script>
+</html>

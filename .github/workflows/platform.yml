@@ -1,0 +1,17 @@
+name: Platform
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build web
+      - run: docker run --rm llm-bench:local python -m unittest platform_tests -v
+      - run: docker compose up -d
+      - run: python3 smoke_platform.py
+      - if: failure()
+        run: docker compose logs --tail 40
+      - if: always()
+        run: docker compose down
