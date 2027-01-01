@@ -1,4 +1,4 @@
-# LLM Bench · 大模型性能评测平台
+<h1 align="center"><a href="https://oxwwxo.github.io/llm-bench-demo/"><img src="docs/cover.svg" width="100%" alt="LLM Bench · 大模型性能评测平台"></a></h1>
 
 [![offline-tests](https://github.com/OXWWXO/llm-bench/actions/workflows/test.yml/badge.svg)](https://github.com/OXWWXO/llm-bench/actions/workflows/test.yml)
 [![Platform](https://github.com/OXWWXO/llm-bench/actions/workflows/platform.yml/badge.svg)](https://github.com/OXWWXO/llm-bench/actions/workflows/platform.yml)
