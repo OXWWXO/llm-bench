@@ -5,12 +5,22 @@
 
 同一个提示词，哪个模型先开始回答？并发提高后，谁的尾部延迟更低？用本地仪表盘对比多家供应商的流式 API，查看首字延迟、总耗时 P95、成功率与吞吐量。
 
+**直接看效果**　[在线查看并发曲线](https://oxwwxo.github.io/llm-bench-demo/) · [15 秒演示](docs/demo.gif)。示例使用本地模拟数据，无需安装，也不会调用模型。
+
+### 在自己的电脑上运行
+
+先启动 Docker Desktop（或 Docker Engine），在项目根目录执行以下命令。
+
 ```sh
 docker compose build web
-docker compose up -d
+docker compose up -d --wait
 ```
 
-打开 [本地仪表盘](http://127.0.0.1:8765)，点击「开始评测」。默认三个模拟模型，无需密钥。接入真实模型、调度任务和读取历史报告请看 [平台指南](docs/platform.md) 与 [配置示例](env.example)。
+服务就绪后，浏览器打开 `http://127.0.0.1:8765/`，点击「开始评测」。这个地址只指向你自己的电脑。首次运行需要下载镜像，默认三个模拟模型无需密钥。
+
+如果出现 `ERR_CONNECTION_REFUSED`，先确认 Docker 已启动，再运行 `docker compose ps`。如果服务未运行，执行 `docker compose up -d --wait`。自定义了 `BENCH_PORT` 时请使用对应端口。
+
+接入真实模型、调度任务和读取历史报告请看 [平台指南](docs/platform.md) 与 [配置示例](env.example)。
 
 ![本地模拟数据，非真实模型跑分](docs/dashboard.png)
 
@@ -26,10 +36,7 @@ docker compose up -d
 
 ### 实现与演进
 
-```mermaid
-flowchart LR
-测量任务 --> 并发队列 --> 限流与退避 --> 流式采样 --> 延迟分布与吞吐曲线
-```
+![测量任务 → 并发队列 → 限流与退避 → 流式采样 → 延迟与吞吐曲线](docs/architecture.svg)
 
 [更新日志](CHANGELOG.md) · [版本发布](https://github.com/OXWWXO/llm-bench/releases) · [全部作品](https://oxwwxo.github.io/)
 

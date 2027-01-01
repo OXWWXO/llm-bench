@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 106" width="920" height="106" role="img" aria-labelledby="title">
+  <title id="title">测量任务 → 并发队列 → 限流与退避 → 流式采样 → 延迟与吞吐曲线</title>
+  <rect width="920" height="106" rx="14" fill="#f4f7fa"/>
+  <g fill="none" stroke="#155e75" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M165 53 H181.5 V53 H198 m-6 -5 6 5 -6 5"/>
+    <path d="M349 53 H365.5 V53 H382 m-6 -5 6 5 -6 5"/>
+    <path d="M533 53 H549.5 V53 H566 m-6 -5 6 5 -6 5"/>
+    <path d="M717 53 H733.5 V53 H750 m-6 -5 6 5 -6 5"/>
+  </g>
+  <g font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif" font-weight="600" font-size="18" text-anchor="middle">
+    <rect x="19" y="24" width="146" height="58" rx="9" stroke="#155e75" fill="white"/>
+    <text x="92" y="59" fill="#173145">测量任务</text>
+    <rect x="203" y="24" width="146" height="58" rx="9" stroke="#155e75" fill="white"/>
+    <text x="276" y="59" fill="#173145">并发队列</text>
+    <rect x="387" y="24" width="146" height="58" rx="9" stroke="#155e75" fill="white"/>
+    <text x="460" y="59" fill="#173145">限流与退避</text>
+    <rect x="571" y="24" width="146" height="58" rx="9" stroke="#155e75" fill="white"/>
+    <text x="644" y="59" fill="#173145">流式采样</text>
+    <rect x="755" y="24" width="146" height="58" rx="9" stroke="#155e75" fill="#155e75"/>
+    <text x="828" y="59" fill="white">延迟与吞吐曲线</text>
+  </g>
+</svg>
