@@ -1,5 +1,8 @@
 # LLM Bench · 大模型性能评测平台
 
+[![offline-tests](https://github.com/OXWWXO/llm-bench/actions/workflows/test.yml/badge.svg)](https://github.com/OXWWXO/llm-bench/actions/workflows/test.yml)
+[![Platform](https://github.com/OXWWXO/llm-bench/actions/workflows/platform.yml/badge.svg)](https://github.com/OXWWXO/llm-bench/actions/workflows/platform.yml)
+
 同一个提示词，哪个模型先开始回答？并发提高后，谁的尾部延迟更低？用本地仪表盘对比多家供应商的流式 API，查看首字延迟、总耗时 P95、成功率与吞吐量。
 
 ```sh
