@@ -149,3 +149,23 @@ class Platform(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(peak, 2)
         self.assertTrue(all(b - a >= 0.019 for a, b in zip(starts, starts[1:])))
         self.assertIsNone(result["demo/Core"]["tokens_s"])
+
+    def test_retry_latency(self):
+        rows = [
+            dict(
+                status="ok",
+                attempts=["http_429", "ok"],
+                first_ms=12,
+                total_ms=1000,
+                e2e_ms=6000,
+                tokens=20,
+                units=100,
+                cost=0.002,
+            ),
+            dict(status="timeout"),
+        ]
+        r = worker.summarize(rows, 7)
+        self.assertEqual(
+            (r["first_pct"], r["success_pct"], r["usd_per_1k"]), (0, 50, 0.02)
+        )
+        self.assertEqual((r["p95"], r["latency"]["e2e_ms"]["p99"]), (1000, 6000))

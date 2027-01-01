@@ -96,8 +96,23 @@ def summarize(rows, seconds):
         if ok:
             return sorted(r[field] for r in ok)[math.ceil(len(ok) * p) - 1]
 
+    for row in ok:
+        row.setdefault("e2e_ms", row["total_ms"])
     tokens = [r["tokens"] for r in ok]
+    first = sum((row.get("attempts") or [row["status"]])[0] == "ok" for row in rows)
+    costs = [r.get("cost") for r in ok]
+    units = sum(r.get("units", 0) for r in ok)
+    per_k = 1000 * sum(costs) / units if units and None not in costs else None
+    distribution = {
+        field: {f"p{i}": percentile(field, i / 100) for i in (50, 90, 95, 99)}
+        for field in ("first_ms", "total_ms", "e2e_ms")
+    }
     return dict(
+        first_success=first,
+        first_pct=100 * first / len(rows) if rows else None,
+        success_pct=100 * len(ok) / len(rows) if rows else None,
+        latency=distribution,
+        usd_per_1k=per_k,
         success=len(ok),
         seconds=seconds,
         rps=len(ok) / seconds,
@@ -120,6 +135,7 @@ async def run(job, cfg, prompt, progress):
 
         async def sample(name):
             nonlocal next_time
+            submitted = clock()
             async with sem:
                 history = []
                 for attempt in range(3):
@@ -160,9 +176,16 @@ async def run(job, cfg, prompt, progress):
                     if delay > 60:
                         break
                     await asyncio.sleep(max(delay, 2**attempt + random.random()))
-                row = dict(status=status, attempts=history)
+                row = dict(
+                    status=status, attempts=history, e2e_ms=(clock() - submitted) * 1000
+                )
                 if status == "ok":
                     row.update(
+                        cost=bench.cost(
+                            r["usage"], TARGETS.get(name, {}).get("prices")
+                        ),
+                        units=(r["usage"].get("input") or 0)
+                        + (r["usage"].get("output") or 0),
                         first_ms=r["ttft_s"] * 1000,
                         total_ms=r["duration_s"] * 1000,
                         tokens=r["usage"].get("output"),

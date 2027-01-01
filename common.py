@@ -16,6 +16,14 @@ for name, cfg in json.loads(os.getenv("TARGETS") or "{}").items():
     endpoint(cfg["base"], cfg["api"])
     if cfg["api"] not in ("chat", "responses") or not cfg["key"].endswith("_API_KEY"):
         raise ValueError("Invalid API config")
+    if "prices" in cfg and (
+        not isinstance(cfg["prices"], list)
+        or len(cfg["prices"]) != 3
+        or not all(type(n) in (float, int) and 0 <= n < 1e9 for n in cfg["prices"])
+    ):
+        raise ValueError(
+            "prices must be three non-negative USD rates per million tokens"
+        )
     TARGETS[name] = cfg
 
 

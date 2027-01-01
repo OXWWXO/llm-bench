@@ -6,3 +6,6 @@ bench-demo/
 bench-run/
 bench-compare/
 runs/
+
+/sweep.json
+/sweep.html

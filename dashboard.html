@@ -433,25 +433,28 @@
       plot();
       const rows = Object.entries(data);
       $("results").innerHTML =
-        '<div class="scroll"><table><tr><th>模型</th><th>成功</th><th>首字 P50</th><th>首字 P95</th><th>总 P95</th><th>请求/s</th><th>token/s</th></tr>' +
+        '<div class="scroll"><table><tr><th>模型</th><th>首试 %</th><th>最终 %</th><th>成功</th><th>首字 P50</th><th>首字 P95</th><th>总 P95</th><th>端到端 P95</th><th>美元/千 token</th><th>请求/s</th><th>token/s</th></tr>' +
         rows
           .map(
             ([n, r]) =>
               "<tr><td>" +
               n +
               "</td><td>" +
+              fmt(r.first_pct) + "</td><td>" + fmt(r.success_pct) + "</td><td>" +
               r.success +
               "/" +
               c.samples +
               "</td>" +
-              [r.ttft, r.ttft95, r.p95, r.rps, r.tokens_s]
-                .map((v) => "<td>" + fmt(v) + "</td>")
+              [r.ttft, r.ttft95, r.p95, r.latency?.e2e_ms.p95, r.usd_per_1k, r.rps, r.tokens_s]
+                .map((v,i) => "<td>" + (i===4 && v!=null ? v.toFixed(6) : fmt(v)) + "</td>")
                 .join("") +
               "</tr>",
           )
           .join("") +
-        "</table></div><p><small>延迟单位为 ms，仅统计成功样本。吞吐量包含限流、失败和重试等待。缺少用量时不估算 token。" +
-        (c.samples < 20 ? " 样本少于 20，P95 等于最大值。" : "") +
+        "</table></div><p><small>延迟单位 ms，仅统计成功样本。端到端包含排队、限流、重试和退避，总耗时仅计最后一次成功请求。价格仅含成功请求的输入和输出。吞吐量包含限流、失败和重试等待。缺少用量时不估算 token。" +
+        (rows.some(([,r])=>r.success>0 && r.success<20) ? " 成功样本少于 20 时 P95 等于最大值。" : "") +
+        "</small></p><details><summary>延迟分布 · P50 / P90 / P95 / P99</summary>" +
+        rows.map(([n,r])=>Object.entries(r.latency||{}).map(([k,v])=>"<p>"+n+" · "+k+"　"+["p50","p90","p95","p99"].map(k=>fmt(v[k])).join(" / ")+"</p>").join("")).join("") + "</details><p><small>" +
         '</small></p><a href="/api/runs/' +
         job.id +
         '" download="report.json">下载报告 ↓</a>' +
